@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--tg-theme-bg-color, #ffffff);
+      color: var(--tg-theme-text-color, #000000);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    #display {
+      width: 100%;
+      height: 100px;
+      font-size: 42px;
+      text-align: right;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+      color: var(--tg-theme-text-color, #000);
+      border: none;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      flex: 1;
+    }
+    button {
+      font-size: 28px;
+      padding: 20px;
+      border-radius: 16px;
+      border: none;
+      background: var(--tg-theme-button-color, #2481cc);
+      color: var(--tg-theme-button-text-color, white);
+      cursor: pointer;
+    }
+    button:active {
+      opacity: 0.7;
+    }
+    .zero { grid-column: span 2; }
+    .operator { background: var(--tg-theme-accent-text-color, #ff6b35); }
+    .clear { background: #d4d4d4; color: #000; }
+  </style>
+</head>
+<body>
+
+  <input type="text" id="display" value="0" disabled />
+
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button class="clear" onclick="deleteLast()">⌫</button>
+    <button class="operator" onclick="appendToDisplay('/')">/</button>
+    <button class="operator" onclick="appendToDisplay('*')">×</button>
+
+    <button onclick="appendToDisplay('7')">7</button>
+    <button onclick="appendToDisplay('8')">8</button>
+    <button onclick="appendToDisplay('9')">9</button>
+    <button class="operator" onclick="appendToDisplay('-')">−</button>
+
+    <button onclick="appendToDisplay('4')">4</button>
+    <button onclick="appendToDisplay('5')">5</button>
+    <button onclick="appendToDisplay('6')">6</button>
+    <button class="operator" onclick="appendToDisplay('+')">+</button>
+
+    <button onclick="appendToDisplay('1')">1</button>
+    <button onclick="appendToDisplay('2')">2</button>
+    <button onclick="appendToDisplay('3')">3</button>
+    <button class="operator" onclick="calculate()" rowspan="2">=</button>
+
+    <button class="zero" onclick="appendToDisplay('0')">0</button>
+    <button onclick="appendToDisplay('.')">.</button>
+  </div>
+
+  <script>
+    let display = document.getElementById('display');
+    let currentInput = '0';
+    let shouldResetDisplay = false;
+
+    function appendToDisplay(value) {
+      if (shouldResetDisplay) {
+        currentInput = '0';
+        shouldResetDisplay = false;
+      }
+      if (currentInput === '0' && value !== '.') {
+        currentInput = value;
+      } else {
+        currentInput += value;
+      }
+      display.value = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '0';
+      display.value = currentInput;
+    }
+
+    function deleteLast() {
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
+      display.value = currentInput;
+    }
+
+    function calculate() {
+      try {
+        // Заменяем символы на правильные для eval
+        let expression = currentInput
+          .replace(/×/g, '*')
+          .replace(/−/g, '-')
+          .replace(/÷/g, '/');
+
+        let result = eval(expression);
+        
+        // Округляем до 8 знаков после запятой
+        result = parseFloat(result.toFixed(8));
+        
+        currentInput = result.toString();
+        display.value = currentInput;
+        shouldResetDisplay = true;
+      } catch (e) {
+        display.value = 'Ошибка';
+        shouldResetDisplay = true;
+      }
+    }
+
+    // Поддержка Telegram WebApp
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand(); // растягиваем на весь экран
+
+    // Опционально: добавляем кнопку "Закрыть" вверху
+    Telegram.WebApp.MainButton.setText("Закрыть");
+    Telegram.WebApp.MainButton.show();
+    Telegram.WebApp.MainButton.onClick(() => Telegram.WebApp.close());
+  </script>
+</body>
+</html>
